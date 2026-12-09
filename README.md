@@ -13,7 +13,8 @@ proj            the single entry point -- one verb per thing you do:
                   proj compile
                   proj run      [--bit <path>] [--no-pc] [--no-board]
                   proj stop
-                  proj clean    [--what vivado|vitis|pc]
+                  proj clean    [--what vivado|vitis|pc|cocotb]
+                  proj sim      setup | all | <test> [wave] | clean
                   proj pc       start|stop|restart|restart-client|
                                 restart-server|status|logs
                   proj net      apply|show|revert|loss
@@ -22,6 +23,7 @@ net_tune.sh     "proj net": link loss check, plus optional host tuning
                 (not needed since the 2026-09-15 firmware fixes)
 vivado/<v>/     block design + custom RTL, batch-built bitstream/.xsa
 vitis/<v>/      bare-metal lwIP TCP client firmware
+cocotb/<v>/     cocotb + GHDL tests of the hand-written VHDL (proj sim)
 pc_app/<v>/     Python client + C++ relay server
 shared/         gen_packet_header.py (variant-independent tool) plus
                 <v>/packet_format.json: the single source of truth for that
@@ -151,5 +153,16 @@ layout.
 
 Wipes `build/` in every `<tool>/$VARIANT` dir (calls each one's own
 `clean.sh`), for testing that everything really does regenerate from
-tracked source alone. Run individual `<tool>/<variant>/clean.sh` scripts to
-clean just one.
+tracked source alone. That includes `cocotb/<variant>/build/` (the test venv; run
+`./proj sim setup` again). The shell alias `clean` is the same command and also
+jumps to the repo root. Run individual `<tool>/<variant>/clean.sh` scripts, or
+`./proj clean --what <tool>`, to clean just one.
+
+## Simulation
+
+```bash
+./proj sim setup        # once: venv with cocotb (needs: sudo apt install ghdl-llvm gtkwave)
+./proj sim all          # or: ./proj sim tag_fifo [wave]
+```
+
+See `cocotb/marathon/README.md`.

@@ -15,7 +15,7 @@ or once per shell:
     export VARIANT=sizif
 
 Sourcing bootenv.sh also defines shortcuts, so the common verbs are one
-word from any directory: build, compile, run, stop, clean -- plus "proj"
+word from any directory: build, compile, run, stop, clean, sim -- plus "proj"
 itself for the rest (proj pc status, proj net show).
 
     sizif     AXI-Lite architecture, frozen reference
@@ -56,6 +56,10 @@ Both also use TCP port 5001, so stop one before starting the other.
                               Use after editing app/src/*.c or
                               tcp_server_app.cpp. Skips Vivado synth and
                               Vitis platform creation.
+
+  ./proj sim setup            Once: cocotb venv for the VHDL tests.
+  ./proj sim all              Run all cocotb/GHDL tests ("sim <test> [wave]"
+                              for one; wave then: gtkwave cocotb/<v>/build/<test>/<test>.ghw).
 
   ./proj clean                Wipe this variant's build/ dirs. Another
                               variant is left alone so a slow Vivado

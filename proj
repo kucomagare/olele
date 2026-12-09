@@ -20,7 +20,8 @@
 #   proj compile
 #   proj run        [--bit <path>] [--no-pc] [--no-board]
 #   proj stop
-#   proj clean      [--what vivado|vitis|pc]
+#   proj clean      [--what vivado|vitis|pc|cocotb]
+#   proj sim        setup | all | <test> [wave] | clean
 #   proj pc         start|stop|restart|restart-client|restart-server|status|logs
 #   proj net        apply|show|revert|loss
 #
@@ -59,8 +60,13 @@ Verbs:
   sat        Opens the SAT (buffer-analysis) GUI for this variant.
   stop       Stops the PC app and that PuTTY console. The board's firmware
              keeps running until reflashed or power-cycled.
-  clean      [--what vivado|vitis|pc]
-             Wipes build/ for this variant only.
+  clean      [--what vivado|vitis|pc|cocotb]
+             Wipes build/ for this variant only (the cocotb venv too:
+             run "proj sim setup" again afterwards).
+  sim        setup | all | <test> [wave] | clean
+             cocotb + GHDL tests of the hand-written VHDL in
+             vivado/<variant>/hdl (cocotb/<variant>/). setup is once;
+             "wave" writes a .ghw for gtkwave. Needs no board or Vivado.
   pc         start|stop|restart|restart-client|restart-server|status|logs
              PC side only -- no board involvement, no reflash.
   net        apply|show|revert|loss
@@ -300,8 +306,8 @@ verb_clean() {
         esac
     done
     case "$what" in
-        ""|vivado|vitis|pc) ;;
-        *) echo "clean: --what must be vivado, vitis or pc" >&2; exit 1 ;;
+        ""|vivado|vitis|pc|cocotb) ;;
+        *) echo "clean: --what must be vivado, vitis, pc or cocotb" >&2; exit 1 ;;
     esac
 
     resolve_variant
@@ -311,6 +317,9 @@ verb_clean() {
 
     [[ -z "$what" || "$what" == vivado ]] && "$REPO_PATH/vivado/$VARIANT/clean.sh"
     [[ -z "$what" || "$what" == vitis  ]] && "$REPO_PATH/vitis/$VARIANT/clean.sh"
+    # cocotb/<variant> is optional (a variant may have no simulation tests).
+    [[ -z "$what" || "$what" == cocotb ]] && [[ -x "$REPO_PATH/cocotb/$VARIANT/clean.sh" ]] \
+        && "$REPO_PATH/cocotb/$VARIANT/clean.sh"
     [[ -z "$what" || "$what" == pc     ]] && "$REPO_PATH/pc_app/$VARIANT/clean.sh"
 
     # Mop up stray Vivado run artifacts from old runs of build_bitstream.sh
@@ -420,6 +429,24 @@ verb_sat() {
     exec "$venv_python" sat.py
 }
 
+# cocotb + GHDL simulation of the hand-written VHDL. Everything lives in
+# cocotb/<variant>/ (setup.sh, run.sh, clean.sh); this only forwards.
+verb_sim() {
+    resolve_variant
+    local d="$REPO_PATH/cocotb/$VARIANT"
+    if [[ ! -d "$d" ]]; then
+        echo "sim: no cocotb/$VARIANT directory for this variant" >&2
+        exit 1
+    fi
+    echo "=== variant: $VARIANT (cocotb simulation) ==="
+    case "${1:-}" in
+        setup) exec "$d/setup.sh" ;;
+        clean) exec "$d/clean.sh" ;;
+        "")    echo "sim: needs setup | all | <test> [wave] | clean" >&2; exit 1 ;;
+        *)     exec "$d/run.sh" "$@" ;;
+    esac
+}
+
 # Host NIC/route tuning. Variant-independent -- it acts on the route to the
 # board, which is the same whichever variant is loaded.
 verb_net() {
@@ -460,6 +487,7 @@ case "$VERB" in
     sat)     verb_sat     "$@" ;;
     stop)    verb_stop    "$@" ;;
     clean)   verb_clean   "$@" ;;
+    sim)     verb_sim     "$@" ;;
     pc)      verb_pc      "$@" ;;
     net)     verb_net     "$@" ;;
     *)

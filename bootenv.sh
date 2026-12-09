@@ -23,14 +23,18 @@
 #   VIVADO_SETTINGS / VITIS_SETTINGS - sourced if present, so vivado/vitis/
 #                             xsct/xsdb land on PATH
 #
-# Also defines navigation aliases: repo, cdvivado, cdvitis, cdpcapp
-# (jump to the repo root / vivado/$VARIANT / vitis/$VARIANT / pc_app/$VARIANT).
+# Also defines navigation aliases: repo, cdvivado, cdvitis, cdpcapp, cdcocotb
+# (jump to the repo root / vivado/$VARIANT / vitis/$VARIANT / pc_app/$VARIANT /
+# cocotb/$VARIANT).
 # The aliases resolve $VARIANT at use time, so changing VARIANT in an already-
 # open shell re-points them without re-sourcing.
 #
 # And shortcuts for ./proj, the repo's single entry point: proj (the
 # dispatcher itself, so "proj pc status" and "proj net apply" work from any
-# cwd), plus build / compile / run / stop / clean for the verbs used most,
+# cwd), plus build / compile / run / stop / clean / sim for the verbs used most,
+# (NOTE: "clean" cd's to the repo root and wipes EVERY build/ of the variant,
+# vivado + vitis + pc_app + cocotb; use "sim clean" or a <tool>/<v>/clean.sh
+# to clean just one),
 # and bootenv to re-source this file (e.g. after editing it or changing
 # VARIANT). Each cd's to the repo root first, and ./proj re-reads $VARIANT
 # itself, so no re-sourcing is needed after a VARIANT change either.
@@ -75,6 +79,7 @@ alias repo="cd \"\$REPO_PATH\""
 alias cdvivado="cd \"\$REPO_PATH/vivado/\$VARIANT\""
 alias cdvitis="cd \"\$REPO_PATH/vitis/\$VARIANT\""
 alias cdpcapp="cd \"\$REPO_PATH/pc_app/\$VARIANT\""
+alias cdcocotb="cd \"\$REPO_PATH/cocotb/\$VARIANT\""
 
 # ./proj shortcuts. Same deliberately-not-expanded-here treatment: these
 # call proj by path and proj reads $VARIANT at run time. Each also cd's to
@@ -96,8 +101,10 @@ alias run_gen="cd \"\$REPO_PATH\" && \"\$REPO_PATH/proj\" gen"
 alias run_sat="cd \"\$REPO_PATH\" && \"\$REPO_PATH/proj\" sat"
 alias stop="cd \"\$REPO_PATH\" && \"\$REPO_PATH/proj\" stop"
 alias clean="cd \"\$REPO_PATH\" && \"\$REPO_PATH/proj\" clean"
+# sim: cocotb/GHDL tests of the VHDL. "sim setup" once, then "sim all" or "sim <test>".
+alias sim="cd \"\$REPO_PATH\" && \"\$REPO_PATH/proj\" sim"
 
 echo "bootenv: REPO_PATH=$REPO_PATH"
 echo "bootenv: SYSTEM_CMAKE=$SYSTEM_CMAKE"
 echo "bootenv: VARIANT=$VARIANT  (override: export VARIANT=<project>)"
-echo "bootenv: aliases: repo, cdvivado, cdvitis, cdpcapp, bootenv, proj, build, compile, run, run_gen, run_sat, stop, clean"
+echo "bootenv: aliases: repo, cdvivado, cdvitis, cdpcapp, cdcocotb, bootenv, proj, build, compile, run, run_gen, run_sat, stop, clean, sim"

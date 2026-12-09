@@ -82,3 +82,11 @@ PC IP:     192.168.1.100
 Relay TCP port: 5001
 MAX_SAMPLES / MAX_PAYLOAD_SAMPLES must match between tcp_server_app.cpp
 and the firmware (currently 2000 on both sides).
+
+VHDL SIMULATION (cocotb/<variant>/, optional, added 2026-12-09)
+--------------------------------------------------------------------------
+GHDL 4.1.0, LLVM backend   sudo apt install ghdl-llvm gtkwave
+                           (NOT ghdl-mcode: cocotb needs VPI.) Ubuntu's
+                           ghdl-llvm wants libLLVM-18.so.18.1; setup.sh makes a
+                           symlink to libLLVM.so.18.1 in build/ghdl-shim.
+cocotb 2.1.0, pytest       pip, in cocotb/<variant>/build/venv (setup.sh)
