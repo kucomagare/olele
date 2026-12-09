@@ -24,25 +24,30 @@ package dsp_pkg is
     tlast     : std_logic;
   end record;
 
-  function bswap32    (w    : std_logic_vector(31 downto 0))
+  function bswap32    (w    : std_logic_vector(DATA_W-1 downto 0))
     return std_logic_vector;
   
-  function to_centred (w    : std_logic_vector(31 downto 0);
-                       bits : integer range 8 to 24)
+  function to_centred (w    : std_logic_vector(DATA_W-1 downto 0);
+                       bits : integer range 8 to SAMPLE_W)
     return signed;
+
+  function from_centred (x    : signed(SAMPLE_W-1 downto 0);
+                         bits : integer range 8 to SAMPLE_W)
+    return std_logic_vector;
   
 end package dsp_pkg;
 
 package body dsp_pkg is
 
-  function bswap32  (w : std_logic_vector(31 downto 0))
+  function bswap32  (w : std_logic_vector(DATA_W-1 downto 0))
     return std_logic_vector is
   begin
     return w(7 downto 0) & w(15 downto 8) & w(23 downto 16) & w(31 downto 24);
   end function;
 
-  function to_centred (w    : std_logic_vector(31 downto 0);
-                       bits : integer range 8 to 24)
+  
+  function to_centred (w    : std_logic_vector(DATA_W-1 downto 0);
+                       bits : integer range 8 to SAMPLE_W)
     return signed is
     variable mask : unsigned(SAMPLE_W-1 downto 0);
     variable half : unsigned(SAMPLE_W-1 downto 0);
@@ -63,4 +68,26 @@ package body dsp_pkg is
    
     return signed((unsigned(w(SAMPLE_W-1 downto 0)) and mask) - half);
   end function;
+
+
+  function from_centred (x    : signed(SAMPLE_W-1 downto 0);
+                         bits : integer range 8 to SAMPLE_W)
+    return std_logic_vector is
+    variable half : signed(SAMPLE_W+1 downto 0);
+    variable maxv : signed(SAMPLE_W+1 downto 0);
+    variable sum  : signed(SAMPLE_W+1 downto 0);
+  begin
+    half := shift_left(to_signed(1, SAMPLE_W+2), bits-1);   -- 2^(bits-1)
+    maxv := shift_left(to_signed(1, SAMPLE_W+2), bits) - 1; -- 2^bits -1
+    sum  := resize(x, SAMPLE_W+2) + half;
+
+    if sum < 0 then
+      sum := to_signed(0, SAMPLE_W+2);
+    elsif sum > maxv then
+      sum := maxv;
+    end if;
+
+    return std_logic_vector(resize(unsigned(sum), DATA_W));
+  end function;
+    
 end package body dsp_pkg;

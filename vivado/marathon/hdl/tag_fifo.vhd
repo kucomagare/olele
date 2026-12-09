@@ -32,15 +32,12 @@ architecture rtl of tag_fifo is
   signal do_pop  : std_logic;
 
 begin
-
   o_full  <= full;
   o_empty <= empty;
-
   o_head  <= mem(rd_ptr);
   
-  full  <= '1' when count = TAG_DEPTH else '0';
-  empty <= '1' when count = 0         else '0';
-
+  full    <= '1' when count = TAG_DEPTH            else '0';
+  empty   <= '1' when count = 0                    else '0';
   do_push <= '1' when i_push = '1' and full  = '0' else '0';
   do_pop  <= '1' when i_pop  = '1' and empty = '0' else '0';
 
