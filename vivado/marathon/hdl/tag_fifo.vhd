@@ -7,14 +7,14 @@ use work.dsp_pkg.all;
 
 entity tag_fifo is
   port (
-    i_aclk    : in std_logic;
-    i_aresetn : in std_logic;
-    i_push    : in std_logic;
-    i_din     : in t_tag;
-    i_pop     : in std_logic;
-    o_head    : out t_tag;
-    o_full    : out std_logic;
-    o_empty   : out std_logic
+    i_aclk    : in std_logic;   -- PL clock
+    i_aresetn : in std_logic;   -- reset, active low
+    i_push    : in std_logic;   -- write i_din
+    i_din     : in t_tag;       -- tag to store
+    i_pop     : in std_logic;   -- remove the oldest tag
+    o_head    : out t_tag;      -- oldest tag
+    o_full    : out std_logic;  -- no room left
+    o_empty   : out std_logic   -- nothing stored
     );
 end tag_fifo;
 

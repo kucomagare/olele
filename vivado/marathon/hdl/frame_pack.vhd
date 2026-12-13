@@ -8,22 +8,22 @@ use work.dsp_pkg.all;
 
 entity frame_pack is
   port (
-    i_aclk      : in  std_logic;
-    i_aresetn   : in  std_logic;
-    i_swap      : in  std_logic;
-    i_bits      : in  integer range 8 to SAMPLE_W;
+    i_aclk      : in  std_logic;                    -- PL clock
+    i_aresetn   : in  std_logic;                    -- reset, active low
+    i_swap      : in  std_logic;                    -- 1 = byte-swap samples
+    i_bits      : in  integer range 8 to SAMPLE_W;  -- ADC resolution in bits
     -- from tag_fifo
-    i_head      : in  t_tag;
-    i_empty     : in  std_logic;
-    o_pop       : out std_logic;
+    i_head      : in  t_tag;                        -- oldest tag in the FIFO
+    i_empty     : in  std_logic;                    -- no tag available
+    o_pop       : out std_logic;                    -- remove the oldest tag
     -- from the channels
-    i_ch1       : in  t_sample_m2s;
-    o_ch1       : out t_sample_s2m;
-    i_ch2       : in  t_sample_m2s;
-    o_ch2       : out t_sample_s2m;
+    i_ch1       : in  t_sample_m2s;                 -- sample from channel 1
+    o_ch1       : out t_sample_s2m;                 -- ready to channel 1
+    i_ch2       : in  t_sample_m2s;                 -- sample from channel 2
+    o_ch2       : out t_sample_s2m;                 -- ready to channel 2
     -- to DMA S2MM
-    o_axis      : out t_axis_m2s;
-    i_axis      : in  t_axis_s2m
+    o_axis      : out t_axis_m2s;                   -- outgoing words
+    i_axis      : in  t_axis_s2m                    -- tready from the receiver
     );
 end frame_pack;
 

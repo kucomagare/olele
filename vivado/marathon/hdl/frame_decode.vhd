@@ -8,23 +8,24 @@ use work.dsp_pkg.all;
 
 entity frame_decode is
   port (
-    i_aclk      : in  std_logic;
-    i_aresetn   : in  std_logic;
+    i_aclk      : in  std_logic;              -- PL clock
+    i_aresetn   : in  std_logic;              -- reset, active low
     
-    i_swap      : in  std_logic;
-    i_bits      : in  integer range 8 to 24;
+    i_swap      : in  std_logic;              -- 1 = byte-swap samples
+    i_bits      : in  integer range 8 to 24;  -- ADC resolution in bits
     
-    i_axis      : in  t_axis_m2s;
-    o_axis      : out t_axis_s2m;
+    i_axis      : in  t_axis_m2s;             -- incoming words
+    o_axis      : out t_axis_s2m;             -- tready for incoming words
     
-    o_ch1       : out t_sample_m2s;
-    i_ch1       : in  t_sample_s2m;
-    o_ch2       : out t_sample_m2s;
-    i_ch2       : in  t_sample_s2m;
+    o_ch1       : out t_sample_m2s;           -- centred sample to channel 1
+    i_ch1       : in  t_sample_s2m;           -- channel 1 can accept
+    o_ch2       : out t_sample_m2s;           -- centred sample to channel 2
+    i_ch2       : in  t_sample_s2m;           -- channel 2 can accept
     
-    i_fifo_full : in  std_logic;
-    o_push      : out std_logic;
-    o_tag       : out t_tag
+    i_fifo_full : in  std_logic;              -- tag FIFO full, stop input
+    o_push      : out std_logic;              -- write o_tag into the FIFO
+    o_tag       : out t_tag;                  -- timestamp + tlast of this frame
+    o_slot      : out integer range 0 to 2    -- next word: 0=ts, 1=ch1, 2=ch2
     );
 end frame_decode;
 
@@ -46,6 +47,7 @@ begin
   o_push          <= '1' when (beat          = '1' and slot = 2                      ) else '0';
   o_tag.timestamp <= timestamp;
   o_tag.tlast     <= i_axis.tlast;
+  o_slot          <= slot;
   
   native   <= bswap32(i_axis.tdata) when i_swap = '1' else i_axis.tdata;
   sample   <= to_centred(native,i_bits);

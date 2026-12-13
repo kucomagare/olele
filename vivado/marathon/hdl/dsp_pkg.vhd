@@ -34,7 +34,9 @@ package dsp_pkg is
   function from_centred (x    : signed(SAMPLE_W-1 downto 0);
                          bits : integer range 8 to SAMPLE_W)
     return std_logic_vector;
-  
+
+  function sample_bits (reg : std_logic_vector(DATA_W-1 downto 0))
+    return integer;
 end package dsp_pkg;
 
 package body dsp_pkg is
@@ -89,5 +91,21 @@ package body dsp_pkg is
 
     return std_logic_vector(resize(unsigned(sum), DATA_W));
   end function;
+
+
+  function sample_bits (reg : std_logic_vector(DATA_W-1 downto 0))
+    return integer is
+    variable v     : unsigned(DATA_W-1 downto 0);
+  begin
+    v := unsigned(reg);
     
+    if v = 0 or v > SAMPLE_W then
+      return SAMPLE_W;
+    elsif v < 8 then
+      return 8;
+    else
+      return to_integer(v);
+    end if;
+  end function;
+  
 end package body dsp_pkg;
